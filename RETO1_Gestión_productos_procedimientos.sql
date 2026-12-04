@@ -12,49 +12,50 @@ CREATE TABLE IF NOT EXISTS productos (
 DELIMITER $$
 
 -- 1. PROCEDIMIENTO: sp_insertar_producto
+
 CREATE PROCEDURE sp_insertar_producto(
-    IN p_nombre VARCHAR(100),
-    IN p_precio DECIMAL(10, 2),
-    IN p_stock INT
+    IN p_nombre VARCHAR(100),      -- Parámetro de entrada: nombre del producto
+    IN p_precio DECIMAL(10, 2),    -- Parámetro de entrada: precio unitario
+    IN p_stock INT                 -- Parámetro de entrada: cantidad inicial disponible en inventario
 )
-BEGIN
-    INSERT INTO productos (nombre, precio, stock)
-    VALUES (p_nombre, p_precio, p_stock);
-END $$
+BEGIN                              -- Inicia el cuerpo de instrucciones del procedimiento almacenado
+    INSERT INTO productos (nombre, precio, stock)  -- Indica la tabla y las columnas destino (el 'id' se genera automáticamente)
+    VALUES (p_nombre, p_precio, p_stock);          -- Asigna los valores recibidos en los parámetros a cada columna correspondiente
+END $$                             -- Finaliza el bloque del procedimiento usando el delimitador personalizado ($$)
 
 -- 2. PROCEDIMIENTO: sp_actualizar_precio_producto
+-- Actualiza el precio de un producto específico en la tabla 'productos' a partir de su ID.
 CREATE PROCEDURE sp_actualizar_precio_producto(
-    IN p_id INT,
-    IN p_nuevo_precio DECIMAL(10, 2)
+    IN p_id INT,                        -- Parámetro de entrada
+    IN p_nuevo_precio DECIMAL(10, 2)    -- Parámetro de entrada
 )
-BEGIN
-    UPDATE productos
-    SET precio = p_nuevo_precio
-    WHERE id = p_id;
-END $$
+BEGIN                                  
+    UPDATE productos                    -- Indica la tabla 'productos' donde se realizará la modificación
+    SET precio = p_nuevo_precio         -- Asigna el valor recibido en 'p_nuevo_precio' a la columna 'precio'
+    WHERE id = p_id;                    -- Filtra únicamente la fila cuyo 'id' coincida con 'p_id' (evita actualizar toda la tabla)
+END $$                                 
 
 
 -- 3. PROCEDIMIENTO: sp_reporte_stock_bajo
+-- Lista los productos cuyo stock actual es menor al umbral mínimo recibido como parámetro.
 CREATE PROCEDURE sp_reporte_stock_bajo(
-    IN p_stock_minimo INT
+    IN p_stock_minimo INT           -- Parámetro de entrada: cantidad mínima de stock para filtrar el reporte
 )
-BEGIN
-    SELECT 
-        id,
-        nombre,
-        precio,
-        stock
-    FROM productos
-    WHERE stock < p_stock_minimo
-    ORDER BY stock ASC;
-END $$
+BEGIN                               -- Inicia el bloque de instrucciones del procedimiento almacenado
+    SELECT                        
+        id,                         -- Identificador único del producto
+        nombre,                     -- Nombre del producto
+        precio,                     -- Precio unitario del producto
+        stock                       -- Cantidad actual disponible en inventario
+    FROM productos                  -- Tabla de origen donde se consultan los registros
+    WHERE stock < p_stock_minimo    -- Filtra solo los productos con stock estrictamente menor al valor indicado
+    ORDER BY stock ASC;             -- Ordena los resultados de menor a mayor stock para priorizar reposición
+END $$                              -- Finaliza el bloque del procedimiento usando el delimitador personalizado ($$)
 
 DELIMITER ;
 
 
--- ============================================================================
 -- EJEMPLOS DE EJECUCIÓN (CALL)
--- ============================================================================
 
 -- Ejemplo 1: Insertar nuevos productos en el inventario
 CALL sp_insertar_producto('Teclado Mecánico RGB', 250000.00, 15);
